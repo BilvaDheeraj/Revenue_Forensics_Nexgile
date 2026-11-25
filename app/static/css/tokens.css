@@ -1,0 +1,94 @@
+:root {
+  --bg-0: #05070D;
+  --bg-1: #0A0F1C;
+  --bg-2: #11192E;
+  --surface-glass: rgba(255, 255, 255, 0.05);
+  --surface-glass-strong: rgba(12, 18, 34, 0.88);
+  --surface-border: rgba(255, 255, 255, 0.12);
+  --surface-highlight: rgba(255, 255, 255, 0.09);
+  --shadow-card: 0 20px 60px rgba(0, 0, 0, 0.48);
+
+  --text-primary: #F1F5F9;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+
+  --accent-cyan: #22D3EE;
+  --accent-violet: #8B5CF6;
+  --accent-magenta: #F472B6;
+  --accent-glow: 0 0 24px rgba(34, 211, 238, 0.35);
+
+  --pos: #34D399;
+  --neg: #FB7185;
+  --warn: #FBBF24;
+  --neutral: #94A3B8;
+
+  --font-sans: ui-sans-serif, "Inter", "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+
+  --fs-display: clamp(2.4rem, 5.2vw, 4.75rem);
+  --fs-h2: clamp(1.45rem, 2.5vw, 2.2rem);
+  --fs-body: 1rem;
+  --fs-cap: 0.78rem;
+
+  --r-card: 20px;
+  --r-ctrl: 12px;
+  --r-pill: 999px;
+
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 180ms;
+  --dur-comp: 420ms;
+  --dur-slide: 700ms;
+
+  --chrome-top: 56px;
+  --chrome-rail: 64px;
+  --chrome-bottom: 44px;
+}
+
+[data-theme="light"] {
+  --bg-0: #F4F7FB;
+  --bg-1: #FFFFFF;
+  --bg-2: #E9EFF8;
+  --surface-glass: rgba(255, 255, 255, 0.82);
+  --surface-glass-strong: rgba(255, 255, 255, 0.96);
+  --surface-border: rgba(15, 23, 42, 0.14);
+  --surface-highlight: rgba(255, 255, 255, 0.9);
+  --shadow-card: 0 18px 44px rgba(15, 23, 42, 0.08);
+
+  --text-primary: #0F172A;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+
+  --accent-cyan: #0284C7;
+  --accent-violet: #6D28D9;
+  --accent-magenta: #DB2777;
+  --accent-glow: 0 0 18px rgba(2, 132, 199, 0.22);
+
+  --pos: #059669;
+  --neg: #E11D48;
+  --warn: #B45309;
+  --neutral: #475569;
+}
+
+[data-contrast="high"] {
+  --pos: #22D3EE;
+  --neg: #F97316;
+  --warn: #FACC15;
+  --surface-border: rgba(255, 255, 255, 0.34);
+}
+
+[data-theme="light"][data-contrast="high"] {
+  --pos: #0369A1;
+  --neg: #C2410C;
+  --warn: #A16207;
+  --surface-border: rgba(15, 23, 42, 0.38);
+}

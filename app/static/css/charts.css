@@ -1,0 +1,91 @@
+.chart-box {
+  width: 100%;
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.chart-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.chart-axis {
+  stroke: var(--surface-border);
+  stroke-width: 1;
+}
+
+.chart-grid {
+  stroke: var(--surface-border);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+  opacity: 0.65;
+}
+
+.chart-label {
+  fill: var(--text-muted);
+  font-size: 11px;
+  font-family: var(--font-sans);
+}
+
+.chart-value-label {
+  fill: var(--text-primary);
+  font-size: 11px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+}
+
+.chart-bar-pos {
+  fill: var(--pos);
+}
+
+.chart-bar-neg {
+  fill: var(--neg);
+}
+
+.chart-bar-total {
+  fill: var(--accent-cyan);
+}
+
+.chart-bar-unexplained {
+  fill: url(#hatch-uncertain);
+  stroke: var(--neutral);
+  stroke-width: 1.2;
+}
+
+.chart-whisker {
+  stroke: var(--text-primary);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.chart-interactive {
+  cursor: pointer;
+  transition: opacity var(--dur-micro) ease;
+}
+
+.chart-interactive:hover {
+  opacity: 0.85;
+}
+
+.floating-tooltip {
+  position: fixed;
+  z-index: 80;
+  max-width: 300px;
+  padding: 10px 14px;
+  border-radius: var(--r-ctrl);
+  background: var(--surface-glass-strong);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--accent-cyan);
+  box-shadow: var(--shadow-card);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  pointer-events: none;
+}
+
+.floating-tooltip[hidden] {
+  display: none;
+}

@@ -1,0 +1,72 @@
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  body,
+  html {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    overflow: visible !important;
+    height: auto !important;
+  }
+
+  .bg-stage,
+  #constellation-canvas,
+  .cursor-glow,
+  .top-bar,
+  .left-rail,
+  .bottom-bar,
+  .drawer,
+  .modal,
+  .scrim,
+  .toast-region,
+  .floating-tooltip,
+  .no-print {
+    display: none !important;
+  }
+
+  .deck-viewport,
+  .slide-track {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    transform: none !important;
+    overflow: visible !important;
+  }
+
+  section.slide {
+    display: none !important;
+  }
+
+  section.slide[data-print="true"] {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    padding: 0 0 18px 0 !important;
+    opacity: 1 !important;
+    transform: none !important;
+    page-break-after: always;
+  }
+
+  .glass-card {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    border: 1px solid #CBD5E1 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .print-footer {
+    display: block !important;
+    margin-top: 16px;
+    padding-top: 8px;
+    border-top: 1px solid #94A3B8;
+    font-size: 9pt;
+    color: #334155;
+  }
+}
+
+.print-footer {
+  display: none;
+}
