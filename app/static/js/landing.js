@@ -7,6 +7,75 @@ function applyTheme(theme) {
   storageSet('nexgile-theme', theme);
 }
 
+function initScrollExperience() {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.documentElement.classList.add('landing-doc');
+  document.body.classList.add('landing-body');
+
+  const reveals = Array.from(document.querySelectorAll('[data-reveal]'));
+  if (!reduced && 'IntersectionObserver' in window) {
+    document.documentElement.classList.add('reveal-enabled');
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.1, rootMargin: '0px 0px -36px 0px' },
+    );
+    reveals.forEach((node) => io.observe(node));
+  } else {
+    reveals.forEach((node) => node.classList.add('is-visible'));
+  }
+
+  const progressBar = document.getElementById('scroll-progress');
+  const backTopBtn = document.getElementById('btn-back-top');
+  const sections = Array.from(document.querySelectorAll('section[id]'));
+  const navLinks = Array.from(document.querySelectorAll('.nav-links .nav-link'));
+  let ticking = false;
+
+  const updateOnScroll = () => {
+    ticking = false;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+
+    if (progressBar) {
+      progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    }
+    if (!reduced) {
+      document.documentElement.style.setProperty('--grid-shift', `${(-window.scrollY * 0.08).toFixed(1)}px`);
+    }
+    if (backTopBtn) {
+      backTopBtn.hidden = window.scrollY < 320;
+    }
+
+    let currentId = sections[0]?.id || 'overview';
+    for (const sec of sections) {
+      if (sec.getBoundingClientRect().top <= 160) {
+        currentId = sec.id;
+      }
+    }
+    navLinks.forEach((link) => {
+      link.classList.toggle('active', link.dataset.sec === currentId);
+    });
+  };
+
+  window.addEventListener('scroll', () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(updateOnScroll);
+  }, { passive: true });
+
+  backTopBtn?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+  });
+
+  updateOnScroll();
+}
+
 async function syncLandingStatus() {
   const health = await fetchApi('/api/health', { force: true });
   const chip = document.getElementById('landing-db-chip');
@@ -69,6 +138,7 @@ async function boot() {
   const savedTheme = storageGet('nexgile-theme') || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
   applyTheme(savedTheme);
 
+  initScrollExperience();
   initAtmosphere();
   initPointerEffects();
 

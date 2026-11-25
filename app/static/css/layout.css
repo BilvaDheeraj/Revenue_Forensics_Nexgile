@@ -403,7 +403,7 @@ section.slide:not(.active) {
 .toast-region {
   position: fixed;
   right: 20px;
-  bottom: 60px;
+  bottom: 70px;
   z-index: 90;
   display: flex;
   flex-direction: column;
