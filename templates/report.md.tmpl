@@ -1,0 +1,46 @@
+Reproduce every number: `{{run.command}}` (about {{run.minutes}} min, peak {{run.peak_mb}} MB RAM; writes `outputs/`; no network).
+
+# 1. Memo to the CEO
+
+**To:** CEO. **Re:** Why Q3 revenue fell and what to do.
+
+**Short answer.** Canonical net revenue moved from {{headline.q2_fmt}} in Q2 to {{headline.q3_fmt}} in Q3 ({{headline.pct_fmt}}), under {{headline.canonical_def}}. Deduplicated sign-ups changed by {{headline.signups_pct_fmt}}, while stable pre-August core retention moved {{headline.ret_core_fmt}} compared with the raw dashboard shift {{headline.ret_raw_fmt}}.
+
+**Recommendations:**
+- **Onboarding flow:** **{{decision.onboarding.verdict}}** — {{decision.onboarding.reason}}
+- **Europe price:** **{{decision.price.verdict}}** — {{decision.price.reason}}
+- **Referral programme:** **{{decision.referral.verdict}}** — {{decision.referral.reason}}
+
+**What we are unsure of.** {{sections.not_done}}
+
+# 2. Revenue bridge
+
+{{bridge.table_md}}
+
+# 3. Evidence for each initiative
+
+## Onboarding flow
+{{sections.onboarding_summary}}
+
+- **Rule applied:** {{decision.onboarding.rule_applied}}
+- **Recommendation:** {{decision.onboarding.verdict}} (Confidence: {{decision.onboarding.confidence}})
+
+## Europe price increase
+{{sections.price_summary}}
+
+- **Rule applied:** {{decision.price.rule_applied}}
+- **Recommendation:** {{decision.price.verdict}} (Confidence: {{decision.price.confidence}})
+
+## Referral programme
+{{sections.referral_summary}}
+
+- **Rule applied:** {{decision.referral.rule_applied}}
+- **Recommendation:** {{decision.referral.verdict}} (Confidence: {{decision.referral.confidence}})
+
+# 4. What the agent got wrong
+
+{{sections.agent_errors}}
+
+# 5. Not done and not known
+
+{{sections.not_done}}
