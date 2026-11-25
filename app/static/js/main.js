@@ -1,9 +1,9 @@
-import { fetchApi } from './api.js';
-import { closeOverlays, initOverlays, openShortcutsModal } from './drawer.js';
-import { initAtmosphere, initPointerEffects } from './motion.js';
-import { slugToIndex } from './router.js';
-import { activateSlide, buildRail, renderAllSlides, SLIDES_META } from './slides.js';
-import { loadIconSprite, storageGet, storageSet } from './utils.js';
+import { fetchApi } from './api.js?v=5';
+import { closeOverlays, initOverlays, openShortcutsModal } from './drawer.js?v=5';
+import { initAtmosphere, initPointerEffects } from './motion.js?v=5';
+import { slugToIndex } from './router.js?v=5';
+import { activateSlide, buildRail, renderAllSlides, SLIDES_META } from './slides.js?v=5';
+import { loadIconSprite, storageGet, storageSet } from './utils.js?v=5';
 
 let currentSlide = 0;
 

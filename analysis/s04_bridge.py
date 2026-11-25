@@ -85,6 +85,20 @@ def run(_con: Any, results: dict[str, Any]) -> dict[str, Any]:
         results["s05"]["bridge_bar"],
     ]
     bridge = assemble_bridge(r2, r3, causes)
+    by_definition: dict[str, Any] = {}
+    for d in canon["definitions"]:
+        scale = (1.0 / 92.0) if d["id"] == "per_day_net_cash" else 1.0
+        scaled_causes = [
+            {
+                **c,
+                "delta": float(c["delta"]) * scale,
+                "lo": None if c.get("lo") is None else float(c["lo"]) * scale,
+                "hi": None if c.get("hi") is None else float(c["hi"]) * scale,
+            }
+            for c in causes
+        ]
+        by_definition[d["id"]] = assemble_bridge(float(d["q2_revenue"]), float(d["q3_revenue"]), scaled_causes)
+
     sensitivity = [
         {
             "definition_id": d["id"],
@@ -93,6 +107,6 @@ def run(_con: Any, results: dict[str, Any]) -> dict[str, Any]:
             "pp_max": bar["hi_pp"] if bar["hi_pp"] is not None else bar["pp"],
         }
         for d in canon["definitions"]
-        for bar in bridge["bars"]
+        for bar in by_definition[d["id"]]["bars"]
     ]
-    return {"canonical": bridge, "sensitivity": sensitivity}
+    return {"canonical": bridge, "by_definition": by_definition, "sensitivity": sensitivity}

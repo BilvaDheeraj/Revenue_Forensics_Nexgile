@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from .config import STATIC_DIR, docs_enabled
@@ -44,9 +44,9 @@ def create_app() -> FastAPI:
         if request.url.path.startswith("/api/"):
             response.headers["Cache-Control"] = "no-cache"
         elif request.url.path.startswith("/static/"):
-            response.headers["Cache-Control"] = "public, max-age=0, must-revalidate"
+            response.headers["Cache-Control"] = "no-cache, must-revalidate"
         else:
-            response.headers["Cache-Control"] = "no-cache"
+            response.headers["Cache-Control"] = "no-store"
         return response
 
     @application.exception_handler(DatabaseNotReadyError)
@@ -97,6 +97,10 @@ def create_app() -> FastAPI:
     @application.get("/workbench", include_in_schema=False)
     def serve_workbench() -> FileResponse:
         return FileResponse(str(STATIC_DIR / "workbench.html"))
+
+    @application.get("/favicon.ico", include_in_schema=False)
+    def favicon() -> Response:
+        return Response(status_code=204)
 
     return application
 

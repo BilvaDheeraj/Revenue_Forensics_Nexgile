@@ -1,6 +1,6 @@
-import { fetchApi } from './api.js';
-import { initAtmosphere, initPointerEffects } from './motion.js';
-import { copyCommand, loadIconSprite, storageGet, storageSet } from './utils.js';
+import { fetchApi } from './api.js?v=5';
+import { initAtmosphere, initPointerEffects } from './motion.js?v=5';
+import { copyCommand, fmtNum, loadIconSprite, storageGet, storageSet } from './utils.js?v=5';
 
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
@@ -97,7 +97,8 @@ async function syncLandingStatus() {
     if (memo.ok) {
       const kRev = document.getElementById('kpi-rev');
       const kRevSub = document.getElementById('kpi-rev-sub');
-      if (kRev) kRev.textContent = memo.data.pct_change || '—';
+      const pct = Number(memo.data.pct_change);
+      if (kRev) kRev.textContent = Number.isFinite(pct) ? `${pct > 0 ? '+' : ''}${fmtNum(pct, 1)}%` : '—';
       if (kRevSub) kRevSub.textContent = `Verified (${memo.data.canonical_definition})`;
     }
     if (claims.ok && Array.isArray(claims.data.claims)) {

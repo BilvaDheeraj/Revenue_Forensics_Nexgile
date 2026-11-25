@@ -1,6 +1,6 @@
-import { fetchApi } from './api.js';
-import { initAtmosphere, initPointerEffects } from './motion.js';
-import { loadIconSprite, showToast, storageGet, storageSet } from './utils.js';
+import { fetchApi } from './api.js?v=5';
+import { initAtmosphere, initPointerEffects } from './motion.js?v=5';
+import { loadIconSprite, showToast, storageGet, storageSet } from './utils.js?v=5';
 
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;

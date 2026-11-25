@@ -421,6 +421,12 @@ section.slide:not(.active) {
   font-size: 0.88rem;
 }
 
+@media (max-width: 960px) {
+  .hide-tablet {
+    display: none;
+  }
+}
+
 /* Tablet breakpoint: 640px - 1099px */
 @media (max-width: 1099px) {
   .left-rail {

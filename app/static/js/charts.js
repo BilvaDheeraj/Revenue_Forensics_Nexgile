@@ -1,5 +1,5 @@
-import { el, fmtNum, fmtSignedPP } from './utils.js';
-import { showTooltip, hideTooltip } from './tooltip.js';
+import { el, fmtNum, fmtSignedPP } from './utils.js?v=5';
+import { showTooltip, hideTooltip } from './tooltip.js?v=5';
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -64,6 +64,18 @@ export function emptyChartFrame(subtitle = 'Awaiting outputs/results.sqlite') {
   return svg;
 }
 
+function largestRemainder(values, total, decimals = 1) {
+  const s = 10 ** decimals;
+  const target = Math.round(total * s);
+  const floors = values.map((v) => Math.floor(v * s));
+  const rem = target - floors.reduce((a, b) => a + b, 0);
+  if (rem >= 0 && rem <= values.length) {
+    const order = values.map((v, i) => [i, v * s - floors[i]]).sort((a, b) => b[1] - a[1]);
+    for (let k = 0; k < rem; k++) floors[order[k][0]] += 1;
+  }
+  return floors.map((f) => f / s);
+}
+
 export function waterfall(rows, { showRanges = true, onBarClick = null } = {}) {
   const W = 780;
   const H = 310;
@@ -72,8 +84,13 @@ export function waterfall(rows, { showRanges = true, onBarClick = null } = {}) {
   const ph = H - m.top - m.bottom;
 
   const bars = rows.filter((r) => r.kind !== 'total');
-  const totalRow = rows.find((r) => r.kind === 'total') || { cause: 'Total', pp: bars.reduce((s, b) => s + b.pp, 0) };
-  const items = [...bars, totalRow];
+  const totalVal = bars.reduce((s, b) => s + b.pp, 0);
+  const shownBars = largestRemainder(bars.map((b) => b.pp), totalVal, 1);
+  const totalRow = rows.find((r) => r.kind === 'total') || { cause: 'Total', pp: totalVal };
+  const items = [
+    ...bars.map((b, i) => ({ ...b, pp_shown: shownBars[i] })),
+    { ...totalRow, pp_shown: Math.round(totalRow.pp * 10) / 10 },
+  ];
 
   let run = 0;
   const pts = items.map((item) => {
@@ -164,7 +181,7 @@ export function waterfall(rows, { showRanges = true, onBarClick = null } = {}) {
     }
 
     const labelY = p.pp >= 0 ? whiskerTop - 8 : whiskerBot + 15;
-    g.appendChild(svgEl('text', { x: cx, y: labelY, 'text-anchor': 'middle', class: 'chart-value-label' }, fmtSignedPP(p.pp)));
+    g.appendChild(svgEl('text', { x: cx, y: labelY, 'text-anchor': 'middle', class: 'chart-value-label' }, fmtSignedPP(p.pp_shown ?? p.pp)));
 
     const shortName = p.cause.length > 14 ? `${p.cause.slice(0, 13)}…` : p.cause;
     const tickY = H - m.bottom + 18 + (idx % 2) * 14;

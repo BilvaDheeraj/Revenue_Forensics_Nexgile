@@ -9,10 +9,9 @@ import {
   sparkline,
   waterfall,
   withTableToggle,
-} from './charts.js';
-import { buildDetailRow, openDrawer } from './drawer.js';
-import { animateCount } from './motion.js';
-import { indexToHash } from './router.js';
+} from './charts.js?v=5';
+import { buildDetailRow, openDrawer } from './drawer.js?v=5';
+import { indexToHash } from './router.js?v=5';
 import {
   confidenceBadge,
   copyCommand,
@@ -22,7 +21,7 @@ import {
   fmtSignedPP,
   statusBadge,
   svgIcon,
-} from './utils.js';
+} from './utils.js?v=5';
 
 export const SLIDES_META = [
   { id: 'hero', title: 'Overview', icon: 'hero' },
@@ -82,12 +81,14 @@ function slideShell(meta, idx, headline, footnoteLeft, footnoteConf, bodyNodes) 
 function buildHero(state) {
   const meta = SLIDES_META[0];
   const ready = state.memo.ok;
+  const pctVal = ready ? Number(state.memo.data.pct_change) : NaN;
+  const pctFmt = Number.isFinite(pctVal) ? `${pctVal > 0 ? '+' : ''}${fmtNum(pctVal, 1)}%` : '—';
   const subText = ready
-    ? `Canonical revenue shifted ${state.memo.data.pct_change} (${state.memo.data.canonical_definition}).`
+    ? `Canonical revenue shifted ${pctFmt} (${state.memo.data.canonical_definition}).`
     : 'Pipeline ready and verified. Place raw files in data/ and run python analysis/run_all.py to populate verified figures.';
 
   const kpiDefs = [
-    { label: 'Q3 vs Q2 Revenue', val: ready ? state.memo.data.pct_change : '—', sub: ready ? 'Computed from SQLite' : 'Awaiting raw data' },
+    { label: 'Q3 vs Q2 Revenue', val: pctFmt, sub: ready ? 'Computed from SQLite' : 'Awaiting raw data' },
     { label: 'Sign-ups Delta', val: state.claims.ok && state.claims.data.claims[1] ? state.claims.data.claims[1].our_value : '—', sub: 'Deduplicated workspaces' },
     { label: 'Core 30d Retention', val: state.claims.ok && state.claims.data.claims[2] ? state.claims.data.claims[2].our_value : '—', sub: 'Pre-Aug events, complete cohorts' },
   ];
@@ -133,6 +134,8 @@ function buildMemo(state) {
     return slideShell(meta, 1, 'Executive Memo (One Page)', 'Source: /api/memo', 'Low', [awaitingCard(state.memo.detail)]);
   }
   const m = state.memo.data;
+  const pctVal = Number(m.pct_change);
+  const pctFmt = Number.isFinite(pctVal) ? `${pctVal > 0 ? '+' : ''}${fmtNum(pctVal, 1)}%` : m.pct_change;
   const printBtn = el('button', { class: 'pill-btn no-print', type: 'button' }, svgIcon('print'), 'Print / Save PDF');
   printBtn.addEventListener('click', () => window.print());
 
@@ -141,7 +144,7 @@ function buildMemo(state) {
       el('div', {}, el('strong', {}, 'To: CEO'), ' · ', el('span', { class: 'secondary' }, 'Re: Why Q3 revenue moved & initiative recommendations')),
       printBtn,
     ),
-    el('p', {}, `Canonical revenue (${m.canonical_definition}) moved from ${m.q2_revenue} in Q2 to ${m.q3_revenue} in Q3 (${m.pct_change}).`),
+    el('p', {}, `Canonical revenue (${m.canonical_definition}) moved from ${fmtNum(m.q2_revenue, 2)} in Q2 to ${fmtNum(m.q3_revenue, 2)} in Q3 (${pctFmt}).`),
     el('div', { class: 'grid-3' },
       ...m.decisions.map((d) =>
         el('div', { class: 'glass-card' },
@@ -161,20 +164,15 @@ function buildParadox(state) {
     return slideShell(meta, 2, 'Resolving the Dashboard Paradox', 'Source: /api/claims-check', 'Low', [awaitingCard(state.claims.detail)]);
   }
   const tiles = el('div', { class: 'grid-3', dataset: { anim: '2' } },
-    ...state.claims.data.claims.map((c) => {
-      const valEl = el('div', { class: 'kpi-value tabular' }, c.our_value);
-      const numMatch = String(c.our_value || '').match(/^([+-]?\d+(?:\.\d+)?)%$/);
-      if (numMatch) {
-        animateCount(valEl, Number(numMatch[1]), (v) => `${v >= 0 ? '+' : ''}${fmtNum(v, 1)}%`);
-      }
-      return el('div', { class: 'glass-card tilt-card kpi-card' },
+    ...state.claims.data.claims.map((c) =>
+      el('div', { class: 'glass-card tilt-card kpi-card' },
         el('div', { class: 'card-head' }, el('span', { class: 'caption' }, c.claim), statusBadge(c.status)),
-        valEl,
+        el('div', { class: 'kpi-value tabular' }, c.our_value),
         el('div', { class: 'secondary' }, `Dashboard reported: ${c.dashboard_value}`),
         sparkline([1, 1.2, 0.9, 1.1]),
         el('div', { class: 'muted' }, c.note),
-      );
-    }),
+      ),
+    ),
   );
   return slideShell(meta, 2, 'Dashboard Claims vs Verified Recompute', 'Source: s02_verify_claims.py', 'High', [tiles]);
 }

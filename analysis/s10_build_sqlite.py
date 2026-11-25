@@ -484,7 +484,7 @@ def run(_con: Any, results: dict[str, Any]) -> dict[str, Any]:
             "pct_change": canon["pct_change"],
         },
         "revenue_definitions": canon["definitions"],
-        "bridges": {canon["canonical_id"]: bridge},
+        "bridges": results["s04"].get("by_definition") or {canon["canonical_id"]: bridge},
         "bridge_sensitivity": results["s04"]["sensitivity"],
         "claims_check": claims_check,
         "retention_variants": s02["retention_variants"],

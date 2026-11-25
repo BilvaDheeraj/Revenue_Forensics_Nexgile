@@ -1,4 +1,4 @@
-import { el } from './utils.js';
+import { el } from './utils.js?v=5';
 
 let lastFocused = null;
 
