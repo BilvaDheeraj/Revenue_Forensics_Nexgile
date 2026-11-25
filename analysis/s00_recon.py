@@ -25,10 +25,8 @@ def _profile_table(con: Any, view_name: str) -> dict[str, Any]:
             f"SUM(CASE WHEN {col_name} IS NULL THEN 1 ELSE 0 END) AS nulls",
             f"COUNT(DISTINCT {col_name}) AS n_distinct",
         ]
-        if is_temporal:
-            exprs.extend([f"MIN({col_name})::VARCHAR AS min_v", f"MAX({col_name})::VARCHAR AS max_v"])
-        elif not is_text:
-            exprs.extend([f"MIN({col_name})::VARCHAR AS min_v", f"MAX({col_name})::VARCHAR AS max_v"])
+        if is_temporal or not is_text:
+            exprs.extend([f"CAST(MIN({col_name}) AS TEXT) AS min_v", f"CAST(MAX({col_name}) AS TEXT) AS max_v"])
 
         res = con.execute(f"SELECT {', '.join(exprs)} FROM {view_name}").fetchone()
         entry: dict[str, Any] = {

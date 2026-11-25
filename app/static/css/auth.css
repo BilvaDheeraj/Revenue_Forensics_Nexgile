@@ -1,47 +1,71 @@
+html.auth-html,
+body.auth-body {
+  height: 100vh;
+  overflow: hidden;
+}
+
 .auth-main {
   position: relative;
   z-index: 10;
   width: 100%;
-  max-width: 1060px;
-  min-height: 100vh;
+  max-width: 1080px;
+  height: 100vh;
   margin: 0 auto;
-  padding: 96px 24px 48px 24px;
+  padding: calc(var(--chrome-top) + 16px) 24px 20px 24px;
   display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-  gap: 28px;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 24px;
   align-items: center;
+  overflow: hidden;
 }
 
 .auth-title {
-  font-size: clamp(2rem, 3.8vw, 3.2rem);
+  font-size: clamp(1.8rem, 3.2vw, 2.75rem);
 }
 
 .auth-facts {
-  gap: 12px;
+  gap: 10px;
+}
+
+.auth-facts .glass-card {
+  padding: 14px 16px;
 }
 
 .auth-card {
-  padding: 28px;
+  padding: 22px 24px;
+}
+
+.auth-form {
+  gap: 12px;
 }
 
 .auth-tabs {
   align-self: flex-start;
 }
 
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
 .field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
+  min-width: 0;
 }
 
 .input-ctrl {
   width: 100%;
   min-width: 0;
-  padding: 11px 14px;
+  padding: 9px 12px;
   border-radius: var(--r-ctrl);
   border: 1px solid var(--surface-border);
   background: rgba(2, 6, 16, 0.55);
   color: var(--text-primary);
+  font-size: 0.92rem;
 }
 
 [data-theme="light"] .input-ctrl {
@@ -50,7 +74,7 @@
 
 .pw-wrap {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   align-items: stretch;
 }
 
@@ -60,7 +84,7 @@
 
 .strength-track {
   width: 100%;
-  height: 6px;
+  height: 5px;
   border-radius: var(--r-pill);
   background: rgba(148, 163, 184, 0.22);
   overflow: hidden;
@@ -87,10 +111,14 @@
   background: var(--pos);
 }
 
+.strength-caption {
+  font-size: 0.78rem;
+}
+
 .alert-box {
-  padding: 10px 14px;
+  padding: 8px 12px;
   border-radius: var(--r-ctrl);
-  font-size: 0.88rem;
+  font-size: 0.85rem;
   border: 1px solid var(--surface-border);
 }
 
@@ -110,13 +138,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 12px 20px;
+  padding: 11px 18px;
   border: none;
   border-radius: var(--r-ctrl);
   background: linear-gradient(95deg, var(--accent-cyan), var(--accent-violet));
   color: #04101B;
   font-weight: 750;
-  font-size: 0.94rem;
+  font-size: 0.92rem;
   text-decoration: none;
   box-shadow: var(--accent-glow);
 }
@@ -131,6 +159,16 @@
 @media (max-width: 900px) {
   .auth-main {
     grid-template-columns: minmax(0, 1fr);
-    align-content: start;
+    align-content: center;
+  }
+
+  .auth-facts {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .field-row {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

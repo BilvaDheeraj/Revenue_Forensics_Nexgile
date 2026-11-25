@@ -39,14 +39,14 @@ def resolve_columns(
 
 
 def infer_year(con: Any) -> int:
-    """Infer calendar year directly from profiled payments/workspaces dates."""
+    """Infer calendar year directly from profiled workspaces dates."""
     ws_cols = resolve_columns(
         con,
         "workspaces",
         {"signup_at": ("signup_at", "signup_date", "created_at", "created_date")},
     )
     col = ws_cols["signup_at"]
-    row = con.execute(f"SELECT MAX(EXTRACT('year' FROM CAST({col} AS TIMESTAMP))) FROM workspaces").fetchone()
+    row = con.execute(f"SELECT MAX(extract_year({col})) FROM workspaces").fetchone()
     if not row or row[0] is None:
         raise RuntimeError("Cannot infer YEAR from workspaces table")
     return int(row[0])

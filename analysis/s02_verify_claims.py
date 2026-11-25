@@ -62,11 +62,11 @@ def run(con: Any, results: dict[str, Any]) -> dict[str, Any]:
     def _rev_between(expr: str) -> tuple[float, float]:
         q2_val = con.execute(
             f"SELECT COALESCE(SUM({expr}), 0.0) FROM payments "
-            f"WHERE CAST({ts} AS TIMESTAMP) >= TIMESTAMP '{q2_s}' AND CAST({ts} AS TIMESTAMP) < TIMESTAMP '{q2_e}'"
+            f"WHERE ts_iso({ts}) >= '{q2_s} 00:00:00' AND ts_iso({ts}) < '{q2_e} 00:00:00'"
         ).fetchone()[0]
         q3_val = con.execute(
             f"SELECT COALESCE(SUM({expr}), 0.0) FROM payments "
-            f"WHERE CAST({ts} AS TIMESTAMP) >= TIMESTAMP '{q3_s}' AND CAST({ts} AS TIMESTAMP) < TIMESTAMP '{q3_e}'"
+            f"WHERE ts_iso({ts}) >= '{q3_s} 00:00:00' AND ts_iso({ts}) < '{q3_e} 00:00:00'"
         ).fetchone()[0]
         return float(q2_val), float(q3_val)
 
@@ -117,63 +117,62 @@ def run(con: Any, results: dict[str, Any]) -> dict[str, Any]:
 
     su_q2 = int(
         con.execute(
-            f"SELECT COUNT(*) FROM workspaces WHERE CAST({ws_cols['signup_at']} AS TIMESTAMP) >= TIMESTAMP '{q2_s}' "
-            f"AND CAST({ws_cols['signup_at']} AS TIMESTAMP) < TIMESTAMP '{q2_e}'"
+            f"SELECT COUNT(*) FROM workspaces WHERE ts_iso({ws_cols['signup_at']}) >= '{q2_s} 00:00:00' "
+            f"AND ts_iso({ws_cols['signup_at']}) < '{q2_e} 00:00:00'"
         ).fetchone()[0]
     )
     su_q3 = int(
         con.execute(
-            f"SELECT COUNT(*) FROM workspaces WHERE CAST({ws_cols['signup_at']} AS TIMESTAMP) >= TIMESTAMP '{q3_s}' "
-            f"AND CAST({ws_cols['signup_at']} AS TIMESTAMP) < TIMESTAMP '{q3_e}'"
+            f"SELECT COUNT(*) FROM workspaces WHERE ts_iso({ws_cols['signup_at']}) >= '{q3_s} 00:00:00' "
+            f"AND ts_iso({ws_cols['signup_at']}) < '{q3_e} 00:00:00'"
         ).fetchone()[0]
     )
     su_dedup_q2 = int(
         con.execute(
-            f"SELECT COUNT(DISTINCT {ws_cols['id']}) FROM workspaces WHERE CAST({ws_cols['signup_at']} AS TIMESTAMP) >= TIMESTAMP '{q2_s}' "
-            f"AND CAST({ws_cols['signup_at']} AS TIMESTAMP) < TIMESTAMP '{q2_e}'"
+            f"SELECT COUNT(DISTINCT {ws_cols['id']}) FROM workspaces WHERE ts_iso({ws_cols['signup_at']}) >= '{q2_s} 00:00:00' "
+            f"AND ts_iso({ws_cols['signup_at']}) < '{q2_e} 00:00:00'"
         ).fetchone()[0]
     )
     su_dedup_q3 = int(
         con.execute(
-            f"SELECT COUNT(DISTINCT {ws_cols['id']}) FROM workspaces WHERE CAST({ws_cols['signup_at']} AS TIMESTAMP) >= TIMESTAMP '{q3_s}' "
-            f"AND CAST({ws_cols['signup_at']} AS TIMESTAMP) < TIMESTAMP '{q3_e}'"
+            f"SELECT COUNT(DISTINCT {ws_cols['id']}) FROM workspaces WHERE ts_iso({ws_cols['signup_at']}) >= '{q3_s} 00:00:00' "
+            f"AND ts_iso({ws_cols['signup_at']}) < '{q3_e} 00:00:00'"
         ).fetchone()[0]
     )
 
-    # Retention variants computed inside DuckDB without pulling raw events into pandas.
     ret_sql = f"""
     WITH pre_aug_events AS (
         SELECT {ev_cols['name']} AS ev_name
         FROM events
         GROUP BY 1
-        HAVING MIN(CAST({ev_cols['ts']} AS TIMESTAMP)) < TIMESTAMP '{year}-08-01'
+        HAVING MIN(ts_iso({ev_cols['ts']})) < '{year}-08-01 00:00:00'
     ),
     ws_ret AS (
         SELECT w.{ws_cols['id']} AS ws_id,
                w.{ws_cols['plan']} AS plan,
                w.{ws_cols['country']} AS country,
-               CASE WHEN CAST(w.{ws_cols['signup_at']} AS TIMESTAMP) < TIMESTAMP '{q3_s}' THEN 'Q2' ELSE 'Q3' END AS qtr,
-               CAST(w.{ws_cols['signup_at']} AS TIMESTAMP) AS su_ts,
-               MAX(CASE WHEN CAST(e.{ev_cols['ts']} AS TIMESTAMP) BETWEEN CAST(w.{ws_cols['signup_at']} AS TIMESTAMP) + INTERVAL 25 DAY
-                                                                        AND CAST(w.{ws_cols['signup_at']} AS TIMESTAMP) + INTERVAL 35 DAY
+               CASE WHEN ts_iso(w.{ws_cols['signup_at']}) < '{q3_s} 00:00:00' THEN 'Q2' ELSE 'Q3' END AS qtr,
+               ts_iso(w.{ws_cols['signup_at']}) AS su_ts,
+               MAX(CASE WHEN ts_iso(e.{ev_cols['ts']}) BETWEEN add_days(w.{ws_cols['signup_at']}, 25)
+                                                           AND add_days(w.{ws_cols['signup_at']}, 35)
                         THEN 1 ELSE 0 END) AS any_d30,
                MAX(CASE WHEN pa.ev_name IS NOT NULL
-                         AND CAST(e.{ev_cols['ts']} AS TIMESTAMP) BETWEEN CAST(w.{ws_cols['signup_at']} AS TIMESTAMP) + INTERVAL 25 DAY
-                                                                        AND CAST(w.{ws_cols['signup_at']} AS TIMESTAMP) + INTERVAL 35 DAY
+                         AND ts_iso(e.{ev_cols['ts']}) BETWEEN add_days(w.{ws_cols['signup_at']}, 25)
+                                                           AND add_days(w.{ws_cols['signup_at']}, 35)
                         THEN 1 ELSE 0 END) AS core_d30
         FROM workspaces w
         LEFT JOIN events e ON e.{ev_cols['ws']} = w.{ws_cols['id']}
         LEFT JOIN pre_aug_events pa ON pa.ev_name = e.{ev_cols['name']}
-        WHERE CAST(w.{ws_cols['signup_at']} AS TIMESTAMP) >= TIMESTAMP '{q2_s}'
-          AND CAST(w.{ws_cols['signup_at']} AS TIMESTAMP) < TIMESTAMP '{q3_e}'
+        WHERE ts_iso(w.{ws_cols['signup_at']}) >= '{q2_s} 00:00:00'
+          AND ts_iso(w.{ws_cols['signup_at']}) < '{q3_e} 00:00:00'
         GROUP BY 1, 2, 3, 4, 5
     ),
-    max_ev AS (SELECT MAX(CAST({ev_cols['ts']} AS TIMESTAMP)) AS max_ts FROM events)
+    max_ev AS (SELECT MAX(ts_iso({ev_cols['ts']})) AS max_ts FROM events)
     SELECT r.qtr,
            COUNT(*) AS n_all,
            AVG(r.any_d30) AS any_rate_all,
-           AVG(CASE WHEN r.su_ts + INTERVAL 35 DAY <= m.max_ts THEN r.any_d30 END) AS any_rate_complete,
-           AVG(CASE WHEN r.su_ts + INTERVAL 35 DAY <= m.max_ts THEN r.core_d30 END) AS core_rate_complete
+           AVG(CASE WHEN add_days(r.su_ts, 35) <= m.max_ts THEN r.any_d30 END) AS any_rate_complete,
+           AVG(CASE WHEN add_days(r.su_ts, 35) <= m.max_ts THEN r.core_d30 END) AS core_rate_complete
     FROM ws_ret r CROSS JOIN max_ev m
     GROUP BY 1
     """
@@ -181,28 +180,27 @@ def run(con: Any, results: dict[str, Any]) -> dict[str, Any]:
     q2_r = ret_rows.get("Q2", ("Q2", 0, 0.0, 0.0, 0.0))
     q3_r = ret_rows.get("Q3", ("Q3", 0, 0.0, 0.0, 0.0))
 
-    # Mix-standardization (Kitagawa) across plan for complete cohorts.
     mix_sql = f"""
     WITH pre_aug_events AS (
         SELECT {ev_cols['name']} AS ev_name FROM events GROUP BY 1
-        HAVING MIN(CAST({ev_cols['ts']} AS TIMESTAMP)) < TIMESTAMP '{year}-08-01'
+        HAVING MIN(ts_iso({ev_cols['ts']})) < '{year}-08-01 00:00:00'
     ),
-    max_ev AS (SELECT MAX(CAST({ev_cols['ts']} AS TIMESTAMP)) AS max_ts FROM events),
+    max_ev AS (SELECT MAX(ts_iso({ev_cols['ts']})) AS max_ts FROM events),
     ws_ret AS (
         SELECT w.{ws_cols['id']} AS ws_id,
-               COALESCE(CAST(w.{ws_cols['plan']} AS VARCHAR), 'unknown') AS seg,
-               CASE WHEN CAST(w.{ws_cols['signup_at']} AS TIMESTAMP) < TIMESTAMP '{q3_s}' THEN 'Q2' ELSE 'Q3' END AS qtr,
+               COALESCE(CAST(w.{ws_cols['plan']} AS TEXT), 'unknown') AS seg,
+               CASE WHEN ts_iso(w.{ws_cols['signup_at']}) < '{q3_s} 00:00:00' THEN 'Q2' ELSE 'Q3' END AS qtr,
                MAX(CASE WHEN pa.ev_name IS NOT NULL
-                         AND CAST(e.{ev_cols['ts']} AS TIMESTAMP) BETWEEN CAST(w.{ws_cols['signup_at']} AS TIMESTAMP) + INTERVAL 25 DAY
-                                                                        AND CAST(w.{ws_cols['signup_at']} AS TIMESTAMP) + INTERVAL 35 DAY
+                         AND ts_iso(e.{ev_cols['ts']}) BETWEEN add_days(w.{ws_cols['signup_at']}, 25)
+                                                           AND add_days(w.{ws_cols['signup_at']}, 35)
                         THEN 1 ELSE 0 END) AS core_d30
         FROM workspaces w
         CROSS JOIN max_ev m
         LEFT JOIN events e ON e.{ev_cols['ws']} = w.{ws_cols['id']}
         LEFT JOIN pre_aug_events pa ON pa.ev_name = e.{ev_cols['name']}
-        WHERE CAST(w.{ws_cols['signup_at']} AS TIMESTAMP) >= TIMESTAMP '{q2_s}'
-          AND CAST(w.{ws_cols['signup_at']} AS TIMESTAMP) < TIMESTAMP '{q3_e}'
-          AND CAST(w.{ws_cols['signup_at']} AS TIMESTAMP) + INTERVAL 35 DAY <= m.max_ts
+        WHERE ts_iso(w.{ws_cols['signup_at']}) >= '{q2_s} 00:00:00'
+          AND ts_iso(w.{ws_cols['signup_at']}) < '{q3_e} 00:00:00'
+          AND add_days(w.{ws_cols['signup_at']}, 35) <= m.max_ts
         GROUP BY 1, 2, 3
     )
     SELECT qtr, seg, COUNT(*) AS n, AVG(core_d30) AS rate

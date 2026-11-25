@@ -43,36 +43,36 @@ def run(con: Any, results: dict[str, Any]) -> dict[str, Any]:
     df = con.execute(
         f"""
         WITH repriced_ws AS (
-            SELECT DISTINCT {sub_cols['ws']} AS ws_id
+            SELECT DISTINCT sub_ws AS ws_id
             FROM (
-                SELECT {sub_cols['ws']},
+                SELECT {sub_cols['ws']} AS sub_ws,
                        {sub_cols['price']} AS p_now,
-                       LAG({sub_cols['price']}) OVER (PARTITION BY {sub_cols['ws']} ORDER BY CAST({sub_cols['start']} AS TIMESTAMP)) AS p_prev,
-                       CAST({sub_cols['start']} AS TIMESTAMP) AS dt
+                       LAG({sub_cols['price']}) OVER (PARTITION BY {sub_cols['ws']} ORDER BY ts_iso({sub_cols['start']})) AS p_prev,
+                       ts_iso({sub_cols['start']}) AS dt
                 FROM subscriptions
-            )
-            WHERE dt >= TIMESTAMP '{price_dt}' AND p_prev > 0 AND p_now / p_prev >= 1.10
+            ) t
+            WHERE t.dt >= '{price_dt} 00:00:00' AND t.p_prev > 0 AND t.p_now / t.p_prev >= 1.10
         ),
         cohort AS (
             SELECT w.{ws_cols['id']} AS ws_id,
                    CASE WHEN r.ws_id IS NOT NULL THEN 1 ELSE 0 END AS treated
             FROM workspaces w
             LEFT JOIN repriced_ws r ON r.ws_id = w.{ws_cols['id']}
-            WHERE CAST(w.{ws_cols['signup_at']} AS TIMESTAMP) < TIMESTAMP '{price_dt}'
+            WHERE ts_iso(w.{ws_cols['signup_at']}) < '{price_dt} 00:00:00'
         ),
         ws_rev AS (
             SELECT {pay_cols['ws']} AS ws_id,
-                   SUM(CASE WHEN CAST({paid_at} AS TIMESTAMP) >= TIMESTAMP '{year}-08-01' AND CAST({paid_at} AS TIMESTAMP) < TIMESTAMP '{price_dt}'
+                   SUM(CASE WHEN ts_iso({paid_at}) >= '{year}-08-01 00:00:00' AND ts_iso({paid_at}) < '{price_dt} 00:00:00'
                              AND {charge_cond} AND LOWER({status})='succeeded' THEN ABS({amt})
-                            WHEN CAST({paid_at} AS TIMESTAMP) >= TIMESTAMP '{year}-08-01' AND CAST({paid_at} AS TIMESTAMP) < TIMESTAMP '{price_dt}'
+                            WHEN ts_iso({paid_at}) >= '{year}-08-01 00:00:00' AND ts_iso({paid_at}) < '{price_dt} 00:00:00'
                              AND {refund_cond} AND LOWER({status})='succeeded' THEN -ABS({amt}) ELSE 0 END) AS aug_rev,
-                   SUM(CASE WHEN CAST({paid_at} AS TIMESTAMP) >= TIMESTAMP '{price_dt}' AND CAST({paid_at} AS TIMESTAMP) < TIMESTAMP '{q3_e}'
+                   SUM(CASE WHEN ts_iso({paid_at}) >= '{price_dt} 00:00:00' AND ts_iso({paid_at}) < '{q3_e} 00:00:00'
                              AND {charge_cond} AND LOWER({status})='succeeded' THEN ABS({amt})
-                            WHEN CAST({paid_at} AS TIMESTAMP) >= TIMESTAMP '{price_dt}' AND CAST({paid_at} AS TIMESTAMP) < TIMESTAMP '{q3_e}'
+                            WHEN ts_iso({paid_at}) >= '{price_dt} 00:00:00' AND ts_iso({paid_at}) < '{q3_e} 00:00:00'
                              AND {refund_cond} AND LOWER({status})='succeeded' THEN -ABS({amt}) ELSE 0 END) AS sep_rev,
-                   MAX(CASE WHEN CAST({paid_at} AS TIMESTAMP) >= TIMESTAMP '{price_dt}' AND CAST({paid_at} AS TIMESTAMP) < TIMESTAMP '{q3_e}'
+                   MAX(CASE WHEN ts_iso({paid_at}) >= '{price_dt} 00:00:00' AND ts_iso({paid_at}) < '{q3_e} 00:00:00'
                              AND {charge_cond} AND LOWER({status})='succeeded' THEN 1 ELSE 0 END) AS active_sep,
-                   MAX(CASE WHEN CAST({paid_at} AS TIMESTAMP) >= TIMESTAMP '{year}-08-01' AND CAST({paid_at} AS TIMESTAMP) < TIMESTAMP '{price_dt}'
+                   MAX(CASE WHEN ts_iso({paid_at}) >= '{year}-08-01 00:00:00' AND ts_iso({paid_at}) < '{price_dt} 00:00:00'
                              AND {charge_cond} AND LOWER({status})='succeeded' THEN 1 ELSE 0 END) AS active_aug
             FROM payments
             GROUP BY 1
@@ -105,21 +105,21 @@ def run(con: Any, results: dict[str, Any]) -> dict[str, Any]:
     event_study_rows = con.execute(
         f"""
         WITH repriced_ws AS (
-            SELECT DISTINCT {sub_cols['ws']} AS ws_id
+            SELECT DISTINCT sub_ws AS ws_id
             FROM (
-                SELECT {sub_cols['ws']}, {sub_cols['price']} AS p_now,
-                       LAG({sub_cols['price']}) OVER (PARTITION BY {sub_cols['ws']} ORDER BY CAST({sub_cols['start']} AS TIMESTAMP)) AS p_prev,
-                       CAST({sub_cols['start']} AS TIMESTAMP) AS dt
+                SELECT {sub_cols['ws']} AS sub_ws, {sub_cols['price']} AS p_now,
+                       LAG({sub_cols['price']}) OVER (PARTITION BY {sub_cols['ws']} ORDER BY ts_iso({sub_cols['start']})) AS p_prev,
+                       ts_iso({sub_cols['start']}) AS dt
                 FROM subscriptions
-            ) WHERE dt >= TIMESTAMP '{price_dt}' AND p_prev > 0 AND p_now / p_prev >= 1.10
+            ) t WHERE t.dt >= '{price_dt} 00:00:00' AND t.p_prev > 0 AND t.p_now / t.p_prev >= 1.10
         )
-        SELECT DATE_TRUNC('week', CAST(p.{paid_at} AS TIMESTAMP))::DATE::VARCHAR AS week,
+        SELECT week_trunc(p.{paid_at}) AS week,
                CASE WHEN r.ws_id IS NOT NULL THEN 'Europe_repriced' ELSE 'Rest_of_world' END AS region,
                COUNT(DISTINCT p.{pay_cols['ws']}) AS paying_workspaces
         FROM payments p
         LEFT JOIN repriced_ws r ON r.ws_id = p.{pay_cols['ws']}
-        WHERE CAST(p.{paid_at} AS TIMESTAMP) >= TIMESTAMP '{q2_s}'
-          AND CAST(p.{paid_at} AS TIMESTAMP) < TIMESTAMP '{q3_e}'
+        WHERE ts_iso(p.{paid_at}) >= '{q2_s} 00:00:00'
+          AND ts_iso(p.{paid_at}) < '{q3_e} 00:00:00'
           AND {charge_cond} AND LOWER({status})='succeeded'
         GROUP BY 1, 2
         ORDER BY 1, 2

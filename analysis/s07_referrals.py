@@ -50,7 +50,7 @@ def run(con: Any, results: dict[str, Any]) -> dict[str, Any]:
                             WHEN {refund_cond} AND LOWER({status})='succeeded' THEN -ABS({amt}) ELSE 0 END) AS net_rev,
                    MAX(CASE WHEN {charge_cond} AND LOWER({status})='succeeded' THEN 1 ELSE 0 END) AS paid_flag
             FROM payments
-            WHERE CAST({paid_at} AS TIMESTAMP) < TIMESTAMP '{q3_e}'
+            WHERE ts_iso({paid_at}) < '{q3_e} 00:00:00'
             GROUP BY 1
         ),
         ws_ev AS (
@@ -66,8 +66,8 @@ def run(con: Any, results: dict[str, Any]) -> dict[str, Any]:
         LEFT JOIN ref_dedup rd ON rd.ws_id = w.{ws_cols['id']}
         LEFT JOIN ws_pay p ON p.ws_id = w.{ws_cols['id']}
         LEFT JOIN ws_ev ev ON ev.ws_id = w.{ws_cols['id']}
-        WHERE CAST(w.{ws_cols['signup_at']} AS TIMESTAMP) >= TIMESTAMP '{ref_launch}'
-          AND CAST(w.{ws_cols['signup_at']} AS TIMESTAMP) < TIMESTAMP '{q3_e}'
+        WHERE ts_iso(w.{ws_cols['signup_at']}) >= '{ref_launch} 00:00:00'
+          AND ts_iso(w.{ws_cols['signup_at']}) < '{q3_e} 00:00:00'
         """
     ).fetchdf()
 

@@ -200,10 +200,10 @@ def run(con: Any, results: dict[str, Any]) -> dict[str, Any]:
     if year:
         new_after_aug = int(
             con.execute(
-                f"SELECT COUNT(DISTINCT {ev_cols['name']}) FROM ("
-                f"  SELECT {ev_cols['name']}, MIN(CAST({ev_cols['ts']} AS TIMESTAMP)) AS first_seen "
+                f"SELECT COUNT(*) FROM ("
+                f"  SELECT {ev_cols['name']}, MIN(ts_iso({ev_cols['ts']})) AS first_seen "
                 f"  FROM events GROUP BY 1"
-                f") WHERE first_seen >= TIMESTAMP '{year}-08-01 00:00:00'"
+                f") t WHERE t.first_seen >= '{year}-08-01 00:00:00'"
             ).fetchone()[0]
         )
         total_ev_names = int(
@@ -231,7 +231,7 @@ def run(con: Any, results: dict[str, Any]) -> dict[str, Any]:
         bad_dates = int(
             con.execute(
                 f"SELECT COUNT(*) FROM subscriptions WHERE {sub_cols['end']} IS NOT NULL "
-                f"AND CAST({sub_cols['end']} AS TIMESTAMP) < CAST({sub_cols['start']} AS TIMESTAMP)"
+                f"AND ts_iso({sub_cols['end']}) < ts_iso({sub_cols['start']})"
             ).fetchone()[0]
         )
         _record(
@@ -253,7 +253,7 @@ def run(con: Any, results: dict[str, Any]) -> dict[str, Any]:
     tkt_total = int(con.execute("SELECT COUNT(*) FROM tickets").fetchone()[0])
     empty_tkt = int(
         con.execute(
-            f"SELECT COUNT(*) FROM tickets WHERE {tkt_cols['text']} IS NULL OR TRIM(CAST({tkt_cols['text']} AS VARCHAR)) = ''"
+            f"SELECT COUNT(*) FROM tickets WHERE {tkt_cols['text']} IS NULL OR TRIM(CAST({tkt_cols['text']} AS TEXT)) = ''"
         ).fetchone()[0]
     )
     _record(
