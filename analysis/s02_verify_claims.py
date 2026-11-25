@@ -90,6 +90,14 @@ def run(con: Any, results: dict[str, Any]) -> dict[str, Any]:
             "pct_change": _pct_change(net_q2, net_q3),
         },
         {
+            "id": "per_day_net_cash",
+            "label": "Per-day net cash (Q2=91 days vs Q3=92 days)",
+            "description": "Controls for Q3 having 92 calendar days versus 91 in Q2.",
+            "q2_revenue": net_q2 / 91.0,
+            "q3_revenue": net_q3 / 92.0,
+            "pct_change": _pct_change(net_q2 / 91.0, net_q3 / 92.0),
+        },
+        {
             "id": "gross_cash",
             "label": "Gross cash charges (excluding refunds)",
             "description": "Succeeded charges only; omits refunds/chargebacks.",

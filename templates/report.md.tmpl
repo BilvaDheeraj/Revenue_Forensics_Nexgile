@@ -11,6 +11,10 @@ Reproduce every number: `{{run.command}}` (about {{run.minutes}} min, peak {{run
 - **Europe price:** **{{decision.price.verdict}}** — {{decision.price.reason}}
 - **Referral programme:** **{{decision.referral.verdict}}** — {{decision.referral.reason}}
 
+**How sure we are.** {{sections.confidence_summary}}
+
+**What we will watch next.** {{sections.watch_summary}}
+
 **What we are unsure of.** {{sections.not_done}}
 
 # 2. Revenue bridge
@@ -18,6 +22,13 @@ Reproduce every number: `{{run.command}}` (about {{run.minutes}} min, peak {{run
 {{bridge.table_md}}
 
 # 3. Evidence for each initiative
+
+## Dashboards vs reality & data-trust checks
+- **Revenue:** {{headline.q2_fmt}} to {{headline.q3_fmt}} ({{headline.pct_fmt}}) under {{headline.canonical_def}}.
+- **Sign-ups:** {{headline.signups_pct_fmt}} (deduplicated workspaces).
+- **Retention:** {{headline.ret_raw_fmt}} raw vs {{headline.ret_core_fmt}} (pre-August core events, complete cohorts).
+
+{{sections.dq_table_md}}
 
 ## Onboarding flow
 {{sections.onboarding_summary}}

@@ -58,6 +58,11 @@ def render_report(numbers: dict[str, Any], template_path: Path | None = None, ou
         raise ValueError(f"Hand-typed digits detected in report template: {sorted(set(stray_digits))}")
 
     rendered = PLACEHOLDER.sub(lambda m: str(_lookup(numbers, m.group(1))), tpl)
+    memo_match = re.search(r"# 1\. Memo to the CEO(.*?)# 2\. Revenue bridge", rendered, re.S)
+    if memo_match:
+        words = re.findall(r"\S+", memo_match.group(1))
+        if len(words) > 450:
+            raise ValueError(f"CEO memo exceeds one-page limit: {len(words)} words (> 450)")
     dest = out_path or C.REPORT_PATH
     dest.write_text(rendered, encoding="utf-8")
     return rendered
@@ -70,9 +75,20 @@ def run(_con: Any, results: dict[str, Any]) -> dict[str, Any]:
     bridge = results["s04"]["canonical"]
     signups = results["s02"]["signups"]
     ret_vars = results["s02"]["retention_variants"]
+    dq_checks = results["s01"]["checks"]
     d_onb = results["s05"]["decision"]
     d_prc = results["s06"]["decision"]
     d_ref = results["s07"]["decision"]
+
+    dq_lines = "\n".join(
+        f"| {c['area']} | {c['check_name']} | {c['severity']} | {c['rows_affected']} | {c['treatment']} |"
+        for c in dq_checks
+    )
+    dq_table = (
+        "| Area | Check | Status | Rows Affected | Treatment |\n|---|---|---|---:|---|\n" + dq_lines
+        if dq_lines
+        else "No data-quality checks recorded."
+    )
 
     numbers: dict[str, Any] = {
         "run": {
@@ -99,9 +115,12 @@ def run(_con: Any, results: dict[str, Any]) -> dict[str, Any]:
             "referral": d_ref,
         },
         "sections": {
+            "confidence_summary": f"Onboarding: {d_onb['confidence']}; Europe price: {d_prc['confidence']}; Referrals: {d_ref['confidence']}.",
+            "watch_summary": "Monitor EU monthly churn vs break-even 13.0% loss, Q4 annual renewals, referred 60d/90d net contribution after payouts, and onboarding conversion outside the two test countries.",
             "onboarding_summary": results["s05"]["srm"]["plain"] + " " + results["s05"]["summary"][0]["plain_words"],
             "price_summary": results["s06"]["did"][0]["plain_words"] + " " + results["s06"]["did"][1]["plain_words"],
             "referral_summary": d_ref["reason"],
+            "dq_table_md": dq_table,
             "agent_errors": _load_agent_errors(),
             "not_done": "1-month post-price horizon limits Q4 annual-renewal observation; onboarding RCT covers two countries only.",
         },

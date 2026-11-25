@@ -220,6 +220,53 @@ def run(con: Any, results: dict[str, Any]) -> dict[str, Any]:
             "s01_data_quality.py:event_schema_drift",
         )
 
+    sub_cols = resolve_columns(
+        con,
+        "subscriptions",
+        {"ws": ("workspace_id",), "start": ("start_at", "start_date", "started_at", "current_period_start")},
+        {"end": ("end_at", "end_date", "ended_at", "current_period_end")},
+    )
+    sub_total = int(con.execute("SELECT COUNT(*) FROM subscriptions").fetchone()[0])
+    if sub_cols.get("end"):
+        bad_dates = int(
+            con.execute(
+                f"SELECT COUNT(*) FROM subscriptions WHERE {sub_cols['end']} IS NOT NULL "
+                f"AND CAST({sub_cols['end']} AS TIMESTAMP) < CAST({sub_cols['start']} AS TIMESTAMP)"
+            ).fetchone()[0]
+        )
+        _record(
+            checks,
+            "subscriptions",
+            "Subscriptions ending before start date",
+            "fail" if bad_dates > 0 else "pass",
+            bad_dates,
+            sub_total,
+            "Flag and exclude invalid intervals from recognized revenue" if bad_dates > 0 else "Valid intervals",
+            "s01_data_quality.py:sub_dates",
+        )
+
+    tkt_cols = resolve_columns(
+        con,
+        "tickets",
+        {"text": ("body", "text", "description", "message", "subject")},
+    )
+    tkt_total = int(con.execute("SELECT COUNT(*) FROM tickets").fetchone()[0])
+    empty_tkt = int(
+        con.execute(
+            f"SELECT COUNT(*) FROM tickets WHERE {tkt_cols['text']} IS NULL OR TRIM(CAST({tkt_cols['text']} AS VARCHAR)) = ''"
+        ).fetchone()[0]
+    )
+    _record(
+        checks,
+        "tickets",
+        "Support tickets with empty text",
+        "warn" if empty_tkt > 0 else "pass",
+        empty_tkt,
+        tkt_total,
+        "Exclude blank tickets from keyword theme denominators" if empty_tkt > 0 else "All tickets have text",
+        "s01_data_quality.py:tickets_empty",
+    )
+
     payload = {"checks": checks, "summary": {"total_checks": len(checks)}}
     (C.OUT / "data_quality.json").write_text(json.dumps(payload, indent=2, sort_keys=True), encoding="utf-8")
     return payload

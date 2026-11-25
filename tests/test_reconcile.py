@@ -54,9 +54,12 @@ class ReconcileTests(unittest.TestCase):
                 "referral": {"verdict": "STOP", "reason": "Negative", "rule_applied": "Rule", "confidence": "Medium"},
             },
             "sections": {
+                "confidence_summary": "Onboarding: High; Price: Medium; Referrals: Medium.",
+                "watch_summary": "Watch EU monthly churn and Q4 renewals.",
                 "onboarding_summary": "Summary",
                 "price_summary": "Summary",
                 "referral_summary": "Summary",
+                "dq_table_md": "| Area | Check | Status |\n|---|---|---|\n| payments | dup | pass |",
                 "agent_errors": "None",
                 "not_done": "Pending",
             },
@@ -66,6 +69,18 @@ class ReconcileTests(unittest.TestCase):
             rendered = render_report(sample_numbers, out_path=out_md)
             self.assertTrue(out_md.exists())
             self.assertIn("-6.0%", rendered)
+            self.assertIn("How sure we are.", rendered)
+            self.assertIn("What we will watch next.", rendered)
+
+            bad_tpl = Path(tmp) / "bad.tmpl"
+            bad_tpl.write_text("# 1. Memo\nRevenue dropped 42 percent.\n", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                render_report(sample_numbers, template_path=bad_tpl, out_path=out_md)
+
+            long_numbers = dict(sample_numbers)
+            long_numbers["sections"] = dict(sample_numbers["sections"], watch_summary=" ".join(["word"] * 460))
+            with self.assertRaises(ValueError):
+                render_report(long_numbers, out_path=out_md)
 
 
 if __name__ == "__main__":
