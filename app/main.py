@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .config import STATIC_DIR, docs_enabled
 from .db import DatabaseNotReadyError
-from .routers import bridge, claims, decisions, dq, ledger, meta, onboarding, price, referrals
+from .routers import auth, bridge, claims, decisions, dq, ledger, meta, onboarding, price, referrals
 
 CSP_HEADER = (
     "default-src 'self'; "
@@ -66,6 +66,7 @@ def create_app() -> FastAPI:
         )
 
     for router in (
+        auth.router,
         meta.router,
         bridge.router,
         claims.router,
@@ -82,8 +83,18 @@ def create_app() -> FastAPI:
         application.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
     @application.get("/", include_in_schema=False)
-    def serve_index() -> FileResponse:
-        return FileResponse(str(STATIC_DIR / "index.html"))
+    def serve_landing() -> FileResponse:
+        return FileResponse(str(STATIC_DIR / "landing.html"))
+
+    @application.get("/auth", include_in_schema=False)
+    @application.get("/login", include_in_schema=False)
+    @application.get("/signup", include_in_schema=False)
+    def serve_auth() -> FileResponse:
+        return FileResponse(str(STATIC_DIR / "auth.html"))
+
+    @application.get("/workbench", include_in_schema=False)
+    def serve_workbench() -> FileResponse:
+        return FileResponse(str(STATIC_DIR / "workbench.html"))
 
     return application
 

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In / Create Account — Revenue Forensics Workbench</title>
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/layout.css">
+  <link rel="stylesheet" href="/static/css/components.css">
+  <link rel="stylesheet" href="/static/css/animations.css">
+  <link rel="stylesheet" href="/static/css/auth.css">
+</head>
+<body>
+  <a href="#auth-main" class="skip-link">Skip to authentication form</a>
+
+  <div class="bg-stage" aria-hidden="true">
+    <div class="aurora-blob blob-cyan"></div>
+    <div class="aurora-blob blob-violet"></div>
+    <div class="aurora-blob blob-magenta"></div>
+    <div class="perspective-grid"></div>
+  </div>
+  <canvas id="constellation-canvas" aria-hidden="true"></canvas>
+  <div class="cursor-glow" aria-hidden="true"></div>
+
+  <header class="top-bar">
+    <a href="/" class="pill-btn">
+      <svg aria-hidden="true"><use href="#icon-chev-left"></use></svg>
+      <span>Back to Home</span>
+    </a>
+    <div class="top-breadcrumb">Analyst Access Portal</div>
+    <div class="top-actions">
+      <a href="/workbench" class="pill-btn">Open Workbench</a>
+      <button id="btn-theme" class="icon-btn" type="button" title="Toggle light/dark theme" aria-label="Toggle theme">
+        <svg aria-hidden="true"><use href="#icon-theme"></use></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="auth-main" class="auth-main">
+    <section class="glass-card stack-col">
+      <div class="brand">
+        <svg aria-hidden="true"><use href="#icon-orbit"></use></svg>
+        <span>Revenue Forensics</span>
+      </div>
+      <h1 class="hero-gradient auth-title">Workspace Access</h1>
+      <p class="secondary">
+        Create a local analyst or executive account to track session roles across the Revenue Forensics Workbench.
+      </p>
+      <div class="stack-col auth-facts">
+        <div class="glass-card">
+          <div class="caption">Local Security</div>
+          <p class="secondary">Credentials are hashed with salted PBKDF2-SHA256 (120,000 iterations) in <code>outputs/app_auth.sqlite</code>, isolated from read-only <code>results.sqlite</code>.</p>
+        </div>
+        <div class="glass-card">
+          <div class="caption">Session Cookie</div>
+          <p class="secondary">Uses an HttpOnly <code>SameSite=Lax</code> cookie with zero third-party auth providers or external network calls.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="glass-card stack-col auth-card">
+      <div id="active-session-box" class="stack-col" hidden>
+        <span class="chip chip-pos">✔ Active Session</span>
+        <h2 id="session-user-name">Signed In</h2>
+        <p id="session-user-meta" class="secondary"></p>
+        <div class="cta-row">
+          <a href="/workbench" class="cta-primary">Continue to 13-Slide Workbench →</a>
+          <button id="btn-auth-logout" class="pill-btn" type="button">Sign Out</button>
+        </div>
+      </div>
+
+      <div id="auth-forms-box" class="stack-col">
+        <div class="seg-group auth-tabs" role="tablist" aria-label="Authentication mode">
+          <button id="tab-login" class="seg-btn active" type="button" role="tab" aria-selected="true">Sign In</button>
+          <button id="tab-signup" class="seg-btn" type="button" role="tab" aria-selected="false">Create Account</button>
+        </div>
+
+        <div id="auth-alert" class="alert-box" role="alert" hidden></div>
+
+        <form id="form-login" class="stack-col" novalidate>
+          <div class="field">
+            <label for="login-email" class="caption">Work Email</label>
+            <input id="login-email" class="input-ctrl" type="email" autocomplete="email" placeholder="analyst@nexgile.local" required>
+          </div>
+          <div class="field">
+            <label for="login-password" class="caption">Password</label>
+            <div class="pw-wrap">
+              <input id="login-password" class="input-ctrl" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+              <button id="toggle-login-pw" class="pill-btn" type="button" aria-label="Show password">Show</button>
+            </div>
+          </div>
+          <button id="btn-login-submit" class="cta-primary" type="submit">Sign In to Workbench →</button>
+        </form>
+
+        <form id="form-signup" class="stack-col" hidden novalidate>
+          <div class="field">
+            <label for="signup-name" class="caption">Full Name</label>
+            <input id="signup-name" class="input-ctrl" type="text" autocomplete="name" placeholder="Alex Rivera" required>
+          </div>
+          <div class="field">
+            <label for="signup-email" class="caption">Work Email</label>
+            <input id="signup-email" class="input-ctrl" type="email" autocomplete="email" placeholder="alex@nexgile.local" required>
+          </div>
+          <div class="field">
+            <label for="signup-role" class="caption">Workspace Role</label>
+            <select id="signup-role" class="input-ctrl">
+              <option value="Analyst">Analyst</option>
+              <option value="Finance Lead">Finance Lead</option>
+              <option value="Growth Lead">Growth Lead</option>
+              <option value="Executive / CEO">Executive / CEO</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="signup-password" class="caption">Password (min 8 characters)</label>
+            <div class="pw-wrap">
+              <input id="signup-password" class="input-ctrl" type="password" autocomplete="new-password" placeholder="Create a strong password" required>
+              <button id="toggle-signup-pw" class="pill-btn" type="button" aria-label="Show password">Show</button>
+            </div>
+            <div class="strength-track" aria-hidden="true">
+              <div id="strength-bar" class="strength-bar"></div>
+            </div>
+            <span id="strength-label" class="muted">Enter at least 8 characters</span>
+          </div>
+          <div class="field">
+            <label for="signup-confirm" class="caption">Confirm Password</label>
+            <input id="signup-confirm" class="input-ctrl" type="password" autocomplete="new-password" placeholder="Repeat password" required>
+          </div>
+          <button id="btn-signup-submit" class="cta-primary" type="submit">Create Account &amp; Open Workbench →</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast-region" class="toast-region" aria-live="polite"></div>
+  <script type="module" src="/static/js/auth.js"></script>
+</body>
+</html>

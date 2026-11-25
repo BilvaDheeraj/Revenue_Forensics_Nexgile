@@ -112,3 +112,28 @@ class DecisionsLogResponse(BaseModel):
 
 class NotDoneResponse(BaseModel):
     items: list[dict[str, Any]]
+
+
+class SignupRequest(BaseModel):
+    full_name: str
+    email: str
+    role: str = "Analyst"
+    password: str
+
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+
+class AuthUser(BaseModel):
+    id: int
+    full_name: str
+    email: str
+    role: str
+    created_at: str
+
+
+class AuthMeResponse(BaseModel):
+    authenticated: bool
+    user: AuthUser | None = None

@@ -1,0 +1,136 @@
+.auth-main {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 1060px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 96px 24px 48px 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: 28px;
+  align-items: center;
+}
+
+.auth-title {
+  font-size: clamp(2rem, 3.8vw, 3.2rem);
+}
+
+.auth-facts {
+  gap: 12px;
+}
+
+.auth-card {
+  padding: 28px;
+}
+
+.auth-tabs {
+  align-self: flex-start;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.input-ctrl {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 14px;
+  border-radius: var(--r-ctrl);
+  border: 1px solid var(--surface-border);
+  background: rgba(2, 6, 16, 0.55);
+  color: var(--text-primary);
+}
+
+[data-theme="light"] .input-ctrl {
+  background: #FFFFFF;
+}
+
+.pw-wrap {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.pw-wrap .input-ctrl {
+  flex: 1;
+}
+
+.strength-track {
+  width: 100%;
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: rgba(148, 163, 184, 0.22);
+  overflow: hidden;
+}
+
+.strength-bar {
+  height: 100%;
+  width: 0%;
+  transition: width var(--dur-micro) ease, background var(--dur-micro) ease;
+}
+
+.strength-bar.s-weak {
+  width: 33%;
+  background: var(--neg);
+}
+
+.strength-bar.s-fair {
+  width: 66%;
+  background: var(--warn);
+}
+
+.strength-bar.s-strong {
+  width: 100%;
+  background: var(--pos);
+}
+
+.alert-box {
+  padding: 10px 14px;
+  border-radius: var(--r-ctrl);
+  font-size: 0.88rem;
+  border: 1px solid var(--surface-border);
+}
+
+.alert-err {
+  color: var(--neg);
+  border-color: rgba(251, 113, 133, 0.5);
+  background: rgba(251, 113, 133, 0.10);
+}
+
+.alert-ok {
+  color: var(--pos);
+  border-color: rgba(52, 211, 153, 0.5);
+  background: rgba(52, 211, 153, 0.10);
+}
+
+.cta-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 20px;
+  border: none;
+  border-radius: var(--r-ctrl);
+  background: linear-gradient(95deg, var(--accent-cyan), var(--accent-violet));
+  color: #04101B;
+  font-weight: 750;
+  font-size: 0.94rem;
+  text-decoration: none;
+  box-shadow: var(--accent-glow);
+}
+
+.cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+@media (max-width: 900px) {
+  .auth-main {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+}

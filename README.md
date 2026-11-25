@@ -26,11 +26,12 @@ Reproducible data-analysis pipeline and read-only **FastAPI + SQLite** interacti
 │   └── s10_build_sqlite.py    # Builds read-only presentation DB -> outputs/results.sqlite
 ├── app/                       # Bonus presentation app (FastAPI + SQLite + offline vanilla SPA)
 │   ├── __main__.py            # Entry point: python -m app (127.0.0.1:8765)
-│   ├── main.py                # FastAPI factory, CSP & cache headers, static SPA mount
+│   ├── auth_db.py             # Salted PBKDF2-SHA256 user & session store (outputs/app_auth.sqlite)
+│   ├── main.py                # FastAPI factory, CSP & cache headers, /, /auth, /workbench
 │   ├── db.py                  # Strictly read-only SQLite (?mode=ro, PRAGMA query_only=ON)
 │   ├── schemas.py             # Pydantic response models
-│   ├── routers/               # 17 read-only API endpoints
-│   └── static/                # 13-slide futuristic offline frontend (HTML/CSS/JS + SVG)
+│   ├── routers/               # Analytics (17 read-only endpoints) + auth endpoints
+│   └── static/                # Landing page, Auth portal, and 13-slide Workbench (offline)
 ├── templates/report.md.tmpl   # Zero hand-typed digits report template
 ├── tests/                     # stdlib unittest suite (invariants, AST deps, SQLite, API)
 ├── agent-conversation/        # Conversation export & AGENT_ERRORS_LOG.md
@@ -56,7 +57,10 @@ If `data/` has not been added yet, the backend starts cleanly and serves the 13-
 python -m app
 ```
 
-Then open **`http://127.0.0.1:8765`** in your browser.
+Then open **`http://127.0.0.1:8765`**:
+- **`/`** — Landing page (problem brief overview, pipeline status, and links)
+- **`/auth`** (`/login`, `/signup`) — Workspace Sign In & Create Account portal
+- **`/workbench`** — Interactive 13-slide Revenue Forensics presentation deck
 
 Optional flags:
 

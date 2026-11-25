@@ -3,7 +3,7 @@ import { closeOverlays, initOverlays, openShortcutsModal } from './drawer.js';
 import { initAtmosphere, initPointerEffects } from './motion.js';
 import { slugToIndex } from './router.js';
 import { activateSlide, buildRail, renderAllSlides, SLIDES_META } from './slides.js';
-import { storageGet, storageSet } from './utils.js';
+import { loadIconSprite, storageGet, storageSet } from './utils.js';
 
 let currentSlide = 0;
 
@@ -172,21 +172,13 @@ function bindControls() {
   window.addEventListener('hashchange', () => goTo(slugToIndex(window.location.hash)));
 }
 
-async function loadIconSprite() {
-  try {
-    const resp = await fetch('/static/icons.svg');
-    if (!resp.ok) return;
-    const text = await resp.text();
-    const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
-    const svg = doc.documentElement;
-    if (svg && svg.nodeName.toLowerCase() === 'svg') {
-      const imported = document.importNode(svg, true);
-      imported.setAttribute('class', 'sr-only');
-      imported.setAttribute('aria-hidden', 'true');
-      document.body.prepend(imported);
-    }
-  } catch {
-    // Non-fatal fallback
+async function syncWorkbenchAuth() {
+  const link = document.getElementById('wb-auth-link');
+  if (!link) return;
+  const me = await fetchApi('/api/auth/me', { force: true });
+  if (me.ok && me.data.authenticated && me.data.user) {
+    link.textContent = `${me.data.user.full_name} (${me.data.user.role})`;
+    link.href = '/auth';
   }
 }
 
@@ -201,6 +193,7 @@ async function boot() {
   initPointerEffects();
   buildRail(goTo);
   bindControls();
+  syncWorkbenchAuth();
 
   const onSelectBridgeDef = async (defId) => {
     const state = await loadState(defId);

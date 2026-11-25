@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="/static/css/animations.css">
   <link rel="stylesheet" href="/static/css/print.css">
 </head>
-<body>
+<body class="deck-mode">
   <a href="#deck-viewport" class="skip-link">Skip to slide deck</a>
 
   <!-- Atmospheric background -->
@@ -36,12 +36,15 @@
 
   <header class="top-bar">
     <div class="brand">
-      <svg aria-hidden="true"><use href="#icon-orbit"></use></svg>
-      <span>Revenue Forensics</span>
+      <a href="/" class="pill-btn" title="Back to Landing Page">
+        <svg aria-hidden="true"><use href="#icon-orbit"></use></svg>
+        <span>Revenue Forensics</span>
+      </a>
     </div>
     <div id="top-breadcrumb" class="top-breadcrumb">01 · Overview</div>
     <div class="top-actions">
       <span id="status-chip" class="chip chip-warn">◆ Checking DB…</span>
+      <a id="wb-auth-link" href="/auth" class="pill-btn hide-mobile">Sign In</a>
       <button id="btn-contrast" class="pill-btn hide-mobile" type="button" title="Toggle high-contrast palette (H)" aria-label="Toggle high-contrast palette">Contrast</button>
       <button id="btn-theme" class="icon-btn" type="button" title="Toggle light/dark theme (T)" aria-label="Toggle theme">
         <svg aria-hidden="true"><use href="#icon-theme"></use></svg>

@@ -97,12 +97,69 @@ class ApiTests(unittest.TestCase):
                     resp = client.get(url)
                     self.assertEqual(resp.status_code, 200, f"{url} returned {resp.status_code}: {resp.text}")
                 self.assertTrue(client.get("/api/bridge").json()["sums_to_total"])
-                self.assertEqual(client.get("/").status_code, 200)
+                for page in ("/", "/auth", "/login", "/signup", "/workbench"):
+                    self.assertEqual(client.get(page).status_code, 200, f"Page {page} failed")
             finally:
                 if old is None:
                     os.environ.pop("NEXGILE_DB_PATH", None)
                 else:
                     os.environ["NEXGILE_DB_PATH"] = old
+
+    def test_auth_signup_login_logout_roundtrip(self) -> None:
+        from fastapi.testclient import TestClient
+        from app.main import create_app
+
+        with tempfile.TemporaryDirectory() as tmp:
+            auth_db = Path(tmp) / "auth.sqlite"
+            old = os.environ.get("NEXGILE_AUTH_DB_PATH")
+            os.environ["NEXGILE_AUTH_DB_PATH"] = str(auth_db)
+            try:
+                client = TestClient(create_app())
+                self.assertFalse(client.get("/api/auth/me").json()["authenticated"])
+
+                bad_pw = client.post(
+                    "/api/auth/signup",
+                    json={"full_name": "Ada", "email": "ada@nexgile.local", "role": "Analyst", "password": "short"},
+                )
+                self.assertEqual(bad_pw.status_code, 400)
+
+                created = client.post(
+                    "/api/auth/signup",
+                    json={"full_name": "Ada Lovelace", "email": "ada@nexgile.local", "role": "Analyst", "password": "StrongPassword123"},
+                )
+                self.assertEqual(created.status_code, 201)
+                self.assertTrue(created.json()["authenticated"])
+
+                dup = client.post(
+                    "/api/auth/signup",
+                    json={"full_name": "Ada Lovelace", "email": "ada@nexgile.local", "role": "Analyst", "password": "StrongPassword123"},
+                )
+                self.assertEqual(dup.status_code, 409)
+
+                me = client.get("/api/auth/me")
+                self.assertTrue(me.json()["authenticated"])
+                self.assertEqual(me.json()["user"]["email"], "ada@nexgile.local")
+
+                self.assertEqual(client.post("/api/auth/logout").status_code, 200)
+                self.assertFalse(client.get("/api/auth/me").json()["authenticated"])
+
+                wrong = client.post(
+                    "/api/auth/login",
+                    json={"email": "ada@nexgile.local", "password": "WrongPassword123"},
+                )
+                self.assertEqual(wrong.status_code, 401)
+
+                ok_login = client.post(
+                    "/api/auth/login",
+                    json={"email": "ada@nexgile.local", "password": "StrongPassword123"},
+                )
+                self.assertEqual(ok_login.status_code, 200)
+                self.assertTrue(ok_login.json()["authenticated"])
+            finally:
+                if old is None:
+                    os.environ.pop("NEXGILE_AUTH_DB_PATH", None)
+                else:
+                    os.environ["NEXGILE_AUTH_DB_PATH"] = old
 
 
 if __name__ == "__main__":

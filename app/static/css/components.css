@@ -46,6 +46,10 @@
   transition: border-color var(--dur-micro) ease, background var(--dur-micro) ease;
 }
 
+.pill-btn {
+  text-decoration: none;
+}
+
 .icon-btn {
   width: 34px;
   padding: 0;

@@ -111,3 +111,21 @@ export function statusBadge(status) {
   }
   return el('span', { class: 'chip chip-neutral' }, `? ${status || 'Pending'}`);
 }
+
+export async function loadIconSprite() {
+  try {
+    const resp = await fetch('/static/icons.svg');
+    if (!resp.ok) return;
+    const text = await resp.text();
+    const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
+    const svg = doc.documentElement;
+    if (svg && svg.nodeName.toLowerCase() === 'svg') {
+      const imported = document.importNode(svg, true);
+      imported.setAttribute('class', 'sr-only');
+      imported.setAttribute('aria-hidden', 'true');
+      document.body.prepend(imported);
+    }
+  } catch {
+    // Non-fatal fallback
+  }
+}
