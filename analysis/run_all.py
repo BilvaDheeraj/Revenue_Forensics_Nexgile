@@ -38,10 +38,12 @@ from analysis import (
 def _peak_memory_mb() -> int:
     """Measure peak resident memory cleanly using stdlib on Windows or Unix."""
     if os.name == "nt":
+        from ctypes import wintypes
+
         class _MemCounters(ctypes.Structure):
             _fields_ = [
-                ("cb", ctypes.c_ulong),
-                ("PageFaultCount", ctypes.c_ulong),
+                ("cb", wintypes.DWORD),
+                ("PageFaultCount", wintypes.DWORD),
                 ("PeakWorkingSetSize", ctypes.c_size_t),
                 ("WorkingSetSize", ctypes.c_size_t),
                 ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
@@ -52,10 +54,16 @@ def _peak_memory_mb() -> int:
                 ("PeakPagefileUsage", ctypes.c_size_t),
             ]
 
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        psapi = ctypes.WinDLL("psapi", use_last_error=True)
+        kernel32.GetCurrentProcess.restype = wintypes.HANDLE
+        psapi.GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.POINTER(_MemCounters), wintypes.DWORD]
+        psapi.GetProcessMemoryInfo.restype = wintypes.BOOL
+
         counters = _MemCounters()
         counters.cb = ctypes.sizeof(_MemCounters)
-        proc = ctypes.windll.kernel32.GetCurrentProcess()  # type: ignore[attr-defined]
-        if ctypes.windll.psapi.GetProcessMemoryInfo(proc, ctypes.byref(counters), counters.cb):  # type: ignore[attr-defined]
+        proc = kernel32.GetCurrentProcess()
+        if psapi.GetProcessMemoryInfo(proc, ctypes.byref(counters), counters.cb):
             return int(counters.PeakWorkingSetSize // (1024 * 1024))
         return 0
     import resource  # Unix only

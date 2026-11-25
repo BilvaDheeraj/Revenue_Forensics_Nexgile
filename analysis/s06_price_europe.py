@@ -40,6 +40,12 @@ def run(con: Any, results: dict[str, Any]) -> dict[str, Any]:
     refund_cond = f"LOWER({kind}) IN ('refund','chargeback')" if kind else f"{amt} < 0"
 
     # Empirically detect workspaces experiencing ~15% subscription price jump on/after 1 September.
+    # Restrict monthly Aug-vs-Sep DiD to monthly-billed workspaces when billing_cycle exists so lumpy annual charges don't skew DiD.
+    monthly_filter = (
+        f"AND EXISTS (SELECT 1 FROM subscriptions s WHERE s.{sub_cols['ws']} = w.{ws_cols['id']} AND LOWER(s.{sub_cols['billing']}) = 'monthly')"
+        if sub_cols.get("billing")
+        else ""
+    )
     df = con.execute(
         f"""
         WITH repriced_ws AS (
@@ -59,6 +65,7 @@ def run(con: Any, results: dict[str, Any]) -> dict[str, Any]:
             FROM workspaces w
             LEFT JOIN repriced_ws r ON r.ws_id = w.{ws_cols['id']}
             WHERE ts_iso(w.{ws_cols['signup_at']}) < '{price_dt} 00:00:00'
+              {monthly_filter}
         ),
         ws_rev AS (
             SELECT {pay_cols['ws']} AS ws_id,
