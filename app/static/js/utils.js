@@ -30,7 +30,7 @@ export function svgIcon(name) {
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('aria-hidden', 'true');
   const use = document.createElementNS(ns, 'use');
-  use.setAttribute('href', `/static/icons.svg#icon-${name}`);
+  use.setAttribute('href', `#icon-${name}`);
   svg.appendChild(use);
   return svg;
 }

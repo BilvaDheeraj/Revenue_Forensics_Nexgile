@@ -210,13 +210,12 @@ table.data-table {
 
 .flip-card {
   perspective: 1100px;
-  min-height: 270px;
 }
 
 .flip-inner {
-  position: relative;
+  display: grid;
   width: 100%;
-  min-height: 270px;
+  min-height: 260px;
   transform-style: preserve-3d;
   transition: transform 600ms var(--ease-out);
 }
@@ -226,8 +225,7 @@ table.data-table {
 }
 
 .flip-face {
-  position: absolute;
-  inset: 0;
+  grid-area: 1 / 1;
   backface-visibility: hidden;
   display: flex;
   flex-direction: column;
@@ -237,6 +235,12 @@ table.data-table {
 
 .flip-back {
   transform: rotateY(180deg);
+}
+
+.hero-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
 }
 
 /* Paper Memo Mode inside Slide 2 */

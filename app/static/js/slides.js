@@ -105,7 +105,7 @@ function buildHero(state) {
   const cmdCopy = el('button', { class: 'pill-btn', type: 'button' }, svgIcon('copy'), 'Copy');
   cmdCopy.addEventListener('click', () => copyCommand('python analysis/run_all.py'));
 
-  const heroCard = el('div', { class: 'glass-card', dataset: { anim: '1' } },
+  const heroCard = el('div', { class: 'glass-card hero-card', dataset: { anim: '1' } },
     el('div', { class: 'caption' }, 'Nexgile System Test Q2 · Revenue Forensics'),
     el('h1', { class: 'hero-gradient' }, 'Why is revenue down?'),
     el('p', { class: 'secondary' }, subText),

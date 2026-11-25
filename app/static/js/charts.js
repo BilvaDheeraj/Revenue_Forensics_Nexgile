@@ -93,8 +93,8 @@ export function waterfall(rows, { showRanges = true, onBarClick = null } = {}) {
     allVals.push(p.start, p.end);
     if (showRanges && p.low !== null && p.low !== undefined) allVals.push(p.start + p.low, p.start + p.high);
   });
-  const minV = Math.min(...allVals) - 0.8;
-  const maxV = Math.max(...allVals) + 0.8;
+  const minV = Math.min(...allVals) - 1.4;
+  const maxV = Math.max(...allVals) + 1.4;
   const span = Math.max(1e-6, maxV - minV);
   const yScale = (v) => m.top + ((maxV - v) / span) * ph;
 
@@ -151,15 +151,19 @@ export function waterfall(rows, { showRanges = true, onBarClick = null } = {}) {
     const rect = svgEl('rect', { x, y: yTop, width: barW, height: h, rx: 6, class: cls });
     g.appendChild(rect);
 
+    let whiskerTop = yTop;
+    let whiskerBot = yBot;
     if (showRanges && p.low !== null && p.low !== undefined && p.high !== null && p.high !== undefined) {
       const yLo = yScale(p.start + p.low);
       const yHi = yScale(p.start + p.high);
+      whiskerTop = Math.min(yTop, yLo, yHi);
+      whiskerBot = Math.max(yBot, yLo, yHi);
       g.appendChild(svgEl('line', { x1: cx, y1: yLo, x2: cx, y2: yHi, class: 'chart-whisker' }));
       g.appendChild(svgEl('line', { x1: cx - 7, y1: yLo, x2: cx + 7, y2: yLo, class: 'chart-whisker' }));
       g.appendChild(svgEl('line', { x1: cx - 7, y1: yHi, x2: cx + 7, y2: yHi, class: 'chart-whisker' }));
     }
 
-    const labelY = p.pp >= 0 ? yTop - 8 : yBot + 14;
+    const labelY = p.pp >= 0 ? whiskerTop - 8 : whiskerBot + 15;
     g.appendChild(svgEl('text', { x: cx, y: labelY, 'text-anchor': 'middle', class: 'chart-value-label' }, fmtSignedPP(p.pp)));
 
     const shortName = p.cause.length > 14 ? `${p.cause.slice(0, 13)}…` : p.cause;
@@ -187,7 +191,7 @@ export function waterfall(rows, { showRanges = true, onBarClick = null } = {}) {
 export function dotWhisker(rows) {
   const W = 680;
   const H = 90 + rows.length * 52;
-  const m = { top: 24, right: 32, bottom: 32, left: 210 };
+  const m = { top: 24, right: 68, bottom: 32, left: 210 };
   const pw = W - m.left - m.right;
   const vals = [0, ...rows.flatMap((r) => [r.ci_low, r.ci_high, r.diff ?? r.estimate])].map(Number);
   const minV = Math.min(...vals);

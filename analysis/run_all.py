@@ -11,7 +11,12 @@ import platform
 import subprocess
 import sys
 import time
+from pathlib import Path
 from typing import Any
+
+_ROOT = str(Path(__file__).resolve().parents[1])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
 
 from analysis import (
     config as C,
