@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+outputs/
+!outputs/.gitkeep
+*.duckdb
+*.sqlite
+*.sqlite3
+.env
+.venv/
+tmp_verify/
