@@ -26,7 +26,13 @@ function initScrollExperience() {
       },
       { threshold: 0.1, rootMargin: '0px 0px -36px 0px' },
     );
-    reveals.forEach((node) => io.observe(node));
+    reveals.forEach((node) => {
+      if (node.getBoundingClientRect().top < window.innerHeight * 0.95) {
+        node.classList.add('is-visible');
+      } else {
+        io.observe(node);
+      }
+    });
   } else {
     reveals.forEach((node) => node.classList.add('is-visible'));
   }

@@ -44,7 +44,9 @@ def create_app() -> FastAPI:
         if request.url.path.startswith("/api/"):
             response.headers["Cache-Control"] = "no-cache"
         elif request.url.path.startswith("/static/"):
-            response.headers["Cache-Control"] = "public, max-age=3600"
+            response.headers["Cache-Control"] = "public, max-age=0, must-revalidate"
+        else:
+            response.headers["Cache-Control"] = "no-cache"
         return response
 
     @application.exception_handler(DatabaseNotReadyError)

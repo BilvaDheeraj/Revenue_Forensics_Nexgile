@@ -473,8 +473,9 @@ section.slide:not(.active) {
 
 /* Mobile breakpoint: < 640px vertical scroll-snap stack */
 @media (max-width: 639px) {
-  html,
-  body {
+  html.deck-html,
+  body.deck-mode {
+    height: auto;
     overflow: auto;
   }
 

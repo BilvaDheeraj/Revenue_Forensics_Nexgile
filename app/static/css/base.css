@@ -4,7 +4,14 @@
   box-sizing: border-box;
 }
 
-html,
+html {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+  overflow-x: clip;
+}
+
 body {
   margin: 0;
   padding: 0;
@@ -16,10 +23,10 @@ body {
   font-size: var(--fs-body);
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
-  overflow-y: auto;
+  overflow-x: clip;
 }
 
+html.deck-html,
 body.deck-mode {
   height: 100%;
   overflow: hidden;

@@ -1,12 +1,15 @@
-html.landing-doc {
+html {
   scroll-behavior: smooth;
-  overflow-y: auto;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+  height: auto !important;
 }
 
-body.landing-body {
-  overflow-x: clip;
-  overflow-y: visible;
-  height: auto;
+body.landing-body,
+body {
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+  height: auto !important;
 }
 
 .brand-link {
